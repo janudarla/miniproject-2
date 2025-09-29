@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>College Sports Management System</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body { font-family: Arial; background: #f4f4f4; margin: 0; padding: 0; }
+header { background: #1e3d59; color: white; text-align: center; padding: 15px; }
+.container { max-width: 700px; margin: 30px auto; background: #fff; padding: 20px; border-radius: 10px; }
+input, select, button { width: 95%; padding: 10px; border-radius: 8px; border: 1px solid #ccc; }
+button { background: #1e3d59; color: white; border: none; cursor: pointer; margin-top: 10px; }
+button:hover { background: #16324f; }
+.form-line { margin-bottom: 20px; }
+.candidate { margin: 8px 0; font-size: 16px; }
+.result { margin-top: 20px; padding: 15px; background: #f1f1f1; border-radius: 8px; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>College Sports Management System</h1>
+</header>
+<div class="container">
+<form id="SportsForm">
+
+  <div class="form-line">
+    <label for="studentName">Name:</label><br>
+    <input type="text" id="studentName" placeholder="Enter Your Name" required>
+  </div>
+
+  <div class="form-line">
+    <label for="SportsSelect">Event:</label><br>
+    <select id="SportsSelect" required>
+      <option value="">Select Sports</option>
+    </select>
+  </div>
+
+  <div class="form-line">
+    <label for="DepartmentSelect">Department:</label><br>
+    <select id="DepartmentSelect" required>
+      <option value="">Select Department</option>
+    </select>
+  </div>
+
+  <div class="form-line">
+    <label>Sports Level:</label><br>
+    <div class="candidate">
+      <input type="radio" name="SportsLevel" id="Zonal" value="Zonal level">
+      <label for="Zonal">Zonal level</label>
+    </div>
+    <div class="candidate">
+      <input type="radio" name="SportsLevel" id="District" value="District level">
+      <label for="District">District level</label>
+    </div>
+    <div class="candidate">
+      <input type="radio" name="SportsLevel" id="National" value="National level">
+      <label for="National">National level</label>
+    </div>
+  </div>
+
+  <div class="form-line">
+    <button type="submit">Submit</button>
+  </div>
+
+</form>
+
+<div id="result" class="result" style="display:none;">
+<h3>Event Results</h3>
+<p id="textResults"></p>
+<canvas id="eventChart" width="400" height="200"></canvas>
+</div>
+</div>
+
+<script>
+const Events = [
+  "Cricket","Football","Basketball","Volleyball","Kabaddi","Badminton","Tennis","Carrom",
+  "Table tennis","Cycle race","Roller skating","Water balloon dodge","Dodge ball","Word puzzle","Boxing"
+];
+
+// Departments (sample)
+const Departments = ["BSC CS","BCA","BCOM","BBA","BIO TECH","MICROBIOLOGY","TAMIL","ENG"];
+
+// ✅ Correct IDs here
+const SportsSelect = document.getElementById('SportsSelect');
+Events.forEach(d => {
+  const option = document.createElement('option');
+  option.value = d;
+  option.textContent = d;
+  SportsSelect.appendChild(option);
+});
+
+const DepartmentSelect = document.getElementById('DepartmentSelect');
+Departments.forEach(dep => {
+  const option = document.createElement('option');
+  option.value = dep;
+  option.textContent = dep;
+  DepartmentSelect.appendChild(option);
+});
+
+// Store sports level counts
+let SportsLevelCount = { "Zonal level": 0, "District level": 0, "National level": 0 };
+let StudentNames = [];
+
+const form = document.getElementById('SportsForm');
+const resultDiv = document.getElementById('result');
+const textResults = document.getElementById('textResults');
+const ctx = document.getElementById('eventChart').getContext('2d');
+
+const EventChart = new Chart(ctx, {
+  type:'bar',
+  data:{
+    labels:Object.keys(SportsLevelCount),
+    datasets:[{
+      label:'Sports Level Count',
+      data:Object.values(SportsLevelCount),
+      backgroundColor:['#1e3d59','#ff6b6b','#4ecdc4']
+    }]
+  },
+  options:{responsive:true, scales:{y:{beginAtZero:true}}}
+});
+
+form.addEventListener('submit', e=>{
+  e.preventDefault();
+  const name = document.getElementById('studentName').value.trim();
+  const selectedEvent = SportsSelect.value;
+  const selectedDept = DepartmentSelect.value;
+  const selectedLevel = document.querySelector('input[name="SportsLevel"]:checked');
+
+  if(!name || !selectedEvent || !selectedDept || !selectedLevel){
+    alert("Please fill all fields and select a sports level.");
+    return;
+  }
+
+  if(StudentNames.includes(name.toLowerCase())){
+    alert("Error: This name has already been registered!");
+    return;
+  }
+
+  StudentNames.push(name.toLowerCase());
+  SportsLevelCount[selectedLevel.value] += 1;
+
+  // Update text
+  textResults.innerHTML = `
+    ✅ ${name} registered for <b>${selectedEvent}</b> from <b>${selectedDept}</b>.<br><br>
+    📊 Zonal level: ${SportsLevelCount["Zonal level"]} <br>
+    📊 District level: ${SportsLevelCount["District level"]} <br>
+    📊 National level: ${SportsLevelCount["National level"]}
+  `;
+
+  // Update chart
+  EventChart.data.datasets[0].data = Object.values(SportsLevelCount);
+  EventChart.update();
+
+  resultDiv.style.display = 'block';
+});
+</script>
+
+</body>
+</html>
